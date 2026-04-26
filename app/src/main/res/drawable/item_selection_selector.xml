@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Selected state (current playing channel) -->
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#4CAF50"/> <!-- Green for playing -->
+            <corners android:radius="4dp"/>
+        </shape>
+    </item>
+    <!-- Focused state (TV navigation) -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF007BFF"/>
+            <stroke android:width="2dp" android:color="#FFFFFF"/>
+            <corners android:radius="4dp"/>
+        </shape>
+    </item>
+    <!-- Default state -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF0056B3"/>
+            <corners android:radius="4dp"/>
+        </shape>
+    </item>
+</selector>

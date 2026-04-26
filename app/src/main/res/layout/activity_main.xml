@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <!-- 主容器：垂直排列，WebView 会随其他组件的隐藏而伸缩 -->
+    <LinearLayout
+        android:id="@+id/main_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
+
+            <!-- 菜单按钮 -->
+            <Button
+                android:id="@+id/menu_button"
+                style="@style/TopBarButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                app:icon="@drawable/ic_menu"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:text="" />
+
+            <!-- 其他控制项容器 -->
+            <LinearLayout
+                android:id="@+id/other_controls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/home_button"
+                    style="@style/TopBarButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:icon="@drawable/ic_home"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    android:text="" />
+
+                <Button
+                    android:id="@+id/back_button"
+                    style="@style/TopBarButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:icon="@drawable/ic_back"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    android:text="" />
+
+                <EditText
+                    android:id="@+id/url_input"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:hint="请输入网址"
+                    android:inputType="textUri"
+                    android:imeOptions="actionGo"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:background="@drawable/edit_text_bg"
+                    android:layout_marginHorizontal="8dp"
+                    android:paddingHorizontal="12dp"/>
+
+                <Button
+                    android:id="@+id/enter_button"
+                    style="@style/TopBarButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:icon="@drawable/ic_enter"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    android:text="" />
+
+                <Button
+                    android:id="@+id/settings_button"
+                    style="@style/TopBarButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:icon="@drawable/ic_settings"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    android:text="" />
+
+                <Button
+                    android:id="@+id/tv_button"
+                    style="@style/TopBarButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    app:icon="@drawable/ic_tv"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    android:text="" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/dynamic_buttons_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/dynamic_buttons_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <!-- Dynamic buttons will be added here -->
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- WebView：现在占据剩余所有空间，并且会自适应伸缩 -->
+        <com.tencent.smtt.sdk.WebView
+            android:id="@+id/webview"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:focusable="true"
+            android:focusableInTouchMode="true"/>
+    </LinearLayout>
+
+    <!-- 用于全屏播放视频的容器，依然保持层叠在最上方 -->
+    <FrameLayout
+        android:id="@+id/fullscreen_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:visibility="gone" />
+
+</FrameLayout>

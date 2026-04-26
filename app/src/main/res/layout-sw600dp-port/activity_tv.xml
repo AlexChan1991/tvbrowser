@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <LinearLayout
+        android:id="@+id/main_content_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:gravity="center_vertical">
+
+            <Spinner
+                android:id="@+id/source_spinner"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/edit_text_bg"
+                android:paddingHorizontal="12dp"
+                android:overlapAnchor="false"
+                android:spinnerMode="dropdown"/>
+
+            <Button
+                android:id="@+id/favorite_button"
+                style="@style/TopBarButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                app:icon="@drawable/ic_heart_empty"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:text="" />
+
+            <Button
+                android:id="@+id/search_button"
+                style="@style/TopBarButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                app:icon="@drawable/ic_search"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:text="" />
+
+            <Button
+                android:id="@+id/settings_button"
+                style="@style/TopBarButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                app:icon="@drawable/ic_settings"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:text="" />
+
+            <Button
+                android:id="@+id/browser_button"
+                style="@style/TopBarButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                app:icon="@drawable/ic_browser"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                android:text="" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="4"
+                android:orientation="vertical"
+                android:background="#1A1A1A">
+
+                <EditText
+                    android:id="@+id/search_edit_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="搜索频道..."
+                    android:textColor="#000000"
+                    android:textColorHint="#88000000"
+                    android:padding="8dp"
+                    android:background="@drawable/edit_text_bg"
+                    android:layout_margin="4dp"
+                    android:singleLine="true"
+                    android:nextFocusDown="@id/channel_list"
+                    android:imeOptions="actionSearch"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/channel_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:focusable="true"/>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/player_container"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="6"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:use_controller="true"
+        app:resize_mode="fit"/>
+
+</FrameLayout>

@@ -1,0 +1,30 @@
+# Android Studio / IntelliJ
+*.iml
+.gradle
+/local.properties
+/.idea
+/build
+
+# Built artifacts
+*.apk
+*.aar
+*.ap_
+*.dex
+
+# Java / Kotlin
+*.class
+bin/
+gen/
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Project specific exclusions
+/captures
+.externalNativeBuild
+.cxx
+

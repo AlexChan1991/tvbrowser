@@ -1,0 +1,291 @@
+package com.tv.tvbrowser
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import com.tencent.smtt.export.external.interfaces.IX5WebChromeClient
+import com.tencent.smtt.sdk.WebChromeClient
+import com.tencent.smtt.sdk.WebSettings
+import com.tencent.smtt.sdk.WebView
+import com.tencent.smtt.sdk.WebViewClient
+import org.json.JSONArray
+import java.io.File
+
+class MainActivity : BaseActivity() {
+
+    private lateinit var webView: WebView
+    private lateinit var urlInput: EditText
+    private lateinit var buttonsContainer: LinearLayout
+    private lateinit var fullscreenContainer: FrameLayout
+    private lateinit var mainLayout: LinearLayout
+    private lateinit var topBar: LinearLayout
+    private lateinit var dynamicButtonsScroll: View
+    private lateinit var menuButton: Button
+    private lateinit var otherControls: View
+    
+    private var customView: View? = null
+    private var customViewCallback: IX5WebChromeClient.CustomViewCallback? = null
+
+    private val defaultUrl = "http://www.baidu.com"
+    private val jsonFileName = "buttons.json"
+    private var isControlsVisible = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        webView = findViewById(R.id.webview)
+        urlInput = findViewById(R.id.url_input)
+        buttonsContainer = findViewById(R.id.dynamic_buttons_container)
+        fullscreenContainer = findViewById(R.id.fullscreen_container)
+        mainLayout = findViewById(R.id.main_layout)
+        topBar = findViewById(R.id.top_bar)
+        dynamicButtonsScroll = findViewById(R.id.dynamic_buttons_scroll)
+        menuButton = findViewById(R.id.menu_button)
+        otherControls = findViewById(R.id.other_controls)
+
+        setupWebView()
+        setupStaticButtons()
+        loadDynamicButtons()
+
+        if (savedInstanceState == null) {
+            webView.loadUrl(defaultUrl)
+        }
+    }
+
+    private fun setupWebView() {
+        val settings = webView.settings
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        
+        // 1. PC 模式关键：必须开启 WideViewPort 和 LoadWithOverviewMode
+        settings.useWideViewPort = true 
+        settings.loadWithOverviewMode = true 
+        
+        // 2. 强制 PC 版 UserAgent
+        settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
+
+        // 3. 布局算法：适应宽度
+        settings.layoutAlgorithm = WebSettings.LayoutAlgorithm.NARROW_COLUMNS
+        
+        // 4. 允许网页根据视口缩放（这对 PC 模式在小屏显示至关重要）
+        settings.setSupportZoom(true)
+        settings.builtInZoomControls = true
+        settings.displayZoomControls = false
+        
+        // 5. 其他必要优化
+        settings.allowFileAccess = true
+        settings.databaseEnabled = true
+        settings.setGeolocationEnabled(true)
+        settings.setAppCacheEnabled(true)
+        
+        // 支持鼠标滚轮
+        webView.setOnGenericMotionListener { v, event ->
+            if (event.action == MotionEvent.ACTION_SCROLL) {
+                val scrollY = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+                if (scrollY != 0f) {
+                    v.scrollBy(0, (-scrollY * 100).toInt())
+                    true
+                } else {
+                    false
+                }
+            } else {
+                false
+            }
+        }
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                if (url != null) {
+                    view?.loadUrl(url)
+                    urlInput.setText(url)
+                }
+                return true
+            }
+        }
+        
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowCustomView(view: View?, callback: IX5WebChromeClient.CustomViewCallback?) {
+                if (customView != null) {
+                    callback?.onCustomViewHidden()
+                    return
+                }
+                
+                customView = view
+                customViewCallback = callback
+                
+                mainLayout.visibility = View.GONE
+                fullscreenContainer.visibility = View.VISIBLE
+                fullscreenContainer.addView(view)
+                
+                window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            }
+
+            override fun onHideCustomView() {
+                if (customView == null) return
+                
+                mainLayout.visibility = View.VISIBLE
+                fullscreenContainer.visibility = View.GONE
+                fullscreenContainer.removeView(customView)
+                
+                customView = null
+                customViewCallback?.onCustomViewHidden()
+                
+                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            }
+        }
+        
+        webView.isFocusable = true
+        webView.isFocusableInTouchMode = true
+    }
+
+    private fun setupStaticButtons() {
+        menuButton.setOnClickListener {
+            toggleControls()
+        }
+
+        findViewById<Button>(R.id.home_button).setOnClickListener {
+            webView.loadUrl(defaultUrl)
+            urlInput.setText(defaultUrl)
+            hideKeyboard(it)
+            webView.requestFocus()
+        }
+
+        findViewById<Button>(R.id.back_button).setOnClickListener {
+            if (webView.canGoBack()) {
+                webView.goBack()
+            }
+        }
+
+        findViewById<Button>(R.id.enter_button).setOnClickListener {
+            val url = urlInput.text.toString()
+            if (url.isNotEmpty()) {
+                val formattedUrl = if (url.startsWith("http")) url else "https://$url"
+                webView.loadUrl(formattedUrl)
+                hideKeyboard(urlInput)
+                webView.requestFocus()
+            }
+        }
+
+        findViewById<Button>(R.id.settings_button).setOnClickListener {
+            val intent = Intent(this@MainActivity, EditActivity::class.java)
+            intent.putExtra("json_file", jsonFileName)
+            startActivity(intent)
+        }
+
+        findViewById<Button>(R.id.tv_button).setOnClickListener {
+            val intent = Intent(this@MainActivity, TvActivity::class.java)
+            startActivity(intent)
+        }
+
+        urlInput.setOnEditorActionListener { _, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE ||
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)) {
+                findViewById<Button>(R.id.enter_button).performClick()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun toggleControls() {
+        isControlsVisible = !isControlsVisible
+        val visibility = if (isControlsVisible) View.VISIBLE else View.GONE
+        
+        otherControls.visibility = visibility
+        dynamicButtonsScroll.visibility = visibility
+        
+        if (!isControlsVisible) {
+            webView.requestFocus()
+        }
+    }
+
+    private fun hideKeyboard(view: View) {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
+    private fun loadDynamicButtons() {
+        buttonsContainer.removeAllViews()
+        val jsonFile = File(filesDir, jsonFileName)
+        val jsonString = if (jsonFile.exists()) {
+            jsonFile.readText()
+        } else {
+            try {
+                val initialJson = assets.open("default_buttons.json").bufferedReader().use { it.readText() }
+                jsonFile.writeText(initialJson)
+                initialJson
+            } catch (e: Exception) {
+                "[]"
+            }
+        }
+
+        try {
+            val jsonArray = JSONArray(jsonString)
+            for (i in 0 until jsonArray.length()) {
+                val obj = jsonArray.getJSONObject(i)
+                val name = obj.getString("name")
+                val url = obj.getString("url")
+
+                val button = Button(this)
+                button.text = name
+                button.isFocusable = true
+                button.setBackgroundResource(R.drawable.button_focus_selector)
+                button.setTextColor(Color.WHITE)
+                
+                val params = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                params.setMargins(8, 8, 8, 8)
+                button.layoutParams = params
+
+                button.setOnClickListener {
+                    webView.loadUrl(url)
+                    urlInput.setText(url)
+                    hideKeyboard(button)
+                    webView.requestFocus()
+                }
+                buttonsContainer.addView(button)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadDynamicButtons()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (customView != null) {
+                webView.webChromeClient?.onHideCustomView()
+                return true
+            }
+            if (webView.canGoBack()) {
+                webView.goBack()
+                return true
+            }
+        }
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
+            toggleControls()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+}

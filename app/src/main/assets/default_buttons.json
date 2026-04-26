@@ -1,0 +1,19 @@
+[
+
+    {
+        "name": "bilibili",
+        "url": "https://www.bilibili.com/"
+    },
+    {
+        "name": "抖音",
+        "url": "https://www.douyin.com/?recommend=1"
+    },
+    {
+        "name": "油管",
+        "url": "https://www.youtube.com/"
+    },
+    {
+        "name": "谷歌",
+        "url": "https://www.google.com/"
+    }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "香港",
+    "url": "https://t.freetv.fun/m3u/hong_kong.m3u"
+  },
+  {
+    "name": "台湾",
+    "url": "https://t.freetv.fun/m3u/taiwan.m3u"
+  },
+  {
+    "name": "大陆",
+    "url": "https://t.freetv.fun/m3u/playlist_original.m3u"
+  },
+  {
+    "name": "大陆2",
+    "url": "https://epg.pw/test_channels.m3u"
+  },
+  {
+    "name": "大陆3",
+    "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u"
+  },
+  {
+    "name": "电影",
+    "url": "https://t.freetv.fun/m3u/movies.m3u"
+  },
+  {
+    "name": "ipv6",
+    "url": "https://t.freetv.fun/m3u/playlist_ipv6.m3u"
+  },
+  {
+    "name": "日本",
+    "url": "https://t.freetv.fun/m3u/japan.m3u"
+  }
+]
